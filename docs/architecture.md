@@ -23,6 +23,8 @@ Self-Identity 是单文件 MaiBot 插件（`plugin.py`，入口 `create_plugin()
 
 所有工具统一返回 `{"success": bool, "content": str, ...}`；图片类工具把图片放 `content_items`（base64 + MIME + 元数据）。
 
+四个工具都通过 `@Tool(..., visibility="visible")` 声明常驻可见。宿主对插件工具的默认可见性是 `deferred`——工具不直接出现在模型的工具列表里，要先经 `tool_search` 发现才能调用；模型经常想不起去搜，于是绕过插件凭空编设定（1.5.0 改为常驻，见 CHANGELOG）。代价是四个工具的描述常占提示词 token，对本插件这种短描述工具可以接受。
+
 ## 数据流
 
 ### 自我信息检索
@@ -35,7 +37,7 @@ Self-Identity 是单文件 MaiBot 插件（`plugin.py`，入口 `create_plugin()
 
 ### 自我头像
 
-`ctx.config.get("bot.qq_account")` → 校验非空、非 `0`、纯数字 → `https://q1.qlogo.cn/g?b=qq&nk=<QQ>&s=640` 下载（`asyncio.to_thread` 包同步 urlopen）→ base64 返回。下载在 `asyncio.to_thread` 里跑，不阻塞事件循环。
+`ctx.config.get("bot.qq_account")` → 校验非空、非 `0`、纯数字 → `https://q1.qlogo.cn/g?b=qq&nk=<QQ>&s=640` 下载（`asyncio.to_thread` 包同步 urlopen）→ base64 返回。下载在 `asyncio.to_thread` 里跑，不阻塞事件循环。注意宿主 1.5 起该项语义是「适配器未上报身份时的备用账号」，用户可能留空；插件只读这一项，留空时走失败提示分支。
 
 ## 安全防御
 
@@ -64,5 +66,5 @@ uv run --project <本地MaiBot根> python -m pytest tests -q
 
 ## 版本与兼容
 
-- `host_application` 上界锁当前实测的 1.x 小版本线（如 `1.3.99`）：MaiBot 进入新小线时插件会被挡，这是有意的刹车——实测兼容后再抬界发新版
+- `host_application` 上界锁当前实测的 1.x 小版本线（如 `1.5.99`）：宿主对超上界的插件，次版本高 1 以内只告警放行、更高直接拒载——这是有意的刹车，实测兼容后再抬界发新版
 - Release Tag 与 manifest `version` 必须一致；插件 `id` 不可变更
