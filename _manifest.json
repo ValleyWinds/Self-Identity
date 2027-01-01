@@ -33,6 +33,7 @@
   "capabilities": [
     "config.get"
   ],
+  "plugin_type": "chat",
   "display": {
     "icon": {
       "type": "emoji",

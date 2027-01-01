@@ -182,3 +182,15 @@ def test_view_all_image_empty_library(plugin):
     result = asyncio.run(plugin.handle_view_all_image())
     assert result["success"] is False
     assert "图库为空" in result["content"]
+
+
+# ---------- 工具声明 ----------
+
+
+def test_tools_are_visible_to_model(plugin):
+    # 走 SDK 真实的组件收集路径，断言的是最终注册载荷里的 visibility，
+    # 而不是装饰器参数——宿主只认 collect_components 之后的 metadata。
+    tools = {c["name"]: c for c in plugin.get_components() if c["type"] == "TOOL"}
+    assert set(tools) == {"search_self_information", "view_all_image", "get_self_image", "get_self_avatar"}
+    for name, tool in tools.items():
+        assert tool["metadata"]["visibility"] == "visible", name

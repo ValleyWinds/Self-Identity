@@ -484,6 +484,8 @@ class SelfIdentityPlugin(MaiBotPlugin):
             )
         return "\n".join(lines)
 
+    # 四个工具都声明常驻可见（visibility="visible"）：宿主默认 deferred，工具要先经 tool_search
+    # 才会出现在模型面前，模型经常想不起来去搜，于是凭空编自己的设定。
     @Tool(
         "search_self_information",
         description="当有人提及你的信息，包括基本信息，人设，外貌，特征等等，或者你自己的设定信息有利于你进行下一步回复时调用",
@@ -493,6 +495,7 @@ class SelfIdentityPlugin(MaiBotPlugin):
             _tool_param("keyword", ToolParamType.STRING, "按关键词搜索，可为空", False),
             _tool_param("limit", ToolParamType.INTEGER, "最多返回几条结果", False),
         ],
+        visibility="visible",
     )
     async def handle_search_self_information(
         self,
@@ -565,6 +568,7 @@ class SelfIdentityPlugin(MaiBotPlugin):
         parameters=[
             _tool_param("page", ToolParamType.INTEGER, "要浏览的页码，从 1 开始", False),
         ],
+        visibility="visible",
     )
     async def handle_view_all_image(
         self,
@@ -642,6 +646,7 @@ class SelfIdentityPlugin(MaiBotPlugin):
         "get_self_avatar",
         description="当需要查看、展示或引用你自己的 QQ 头像时调用，会根据 bot.qq_account 获取高清 QQ 头像并作为工具图片返回。",
         parameters=[],
+        visibility="visible",
     )
     async def handle_get_self_avatar(
         self,
@@ -709,6 +714,7 @@ class SelfIdentityPlugin(MaiBotPlugin):
             _tool_param("image_index", ToolParamType.INTEGER, "图片序号，从 1 开始；可从 view_all_image 返回结果中获取", False),
             _tool_param("image_name", ToolParamType.STRING, "图片文件名或 id；可从 view_all_image 返回结果中获取", False),
         ],
+        visibility="visible",
     )
     async def handle_get_self_image(
         self,
